@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "395417478337",
+    "project_id": "cpsview-698ec",
+    "storage_bucket": "cpsview-698ec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:395417478337:android:a5f8da467b3f325c1e6040",
+        "android_client_info": {
+          "package_name": "com.example.cpsview"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkMPKbXFdEDPSY-zEg_2EkVjD3OedIO8E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
