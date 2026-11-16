@@ -7,10 +7,10 @@ import java.security.SecureRandom
 
 class FirebaseRepository {
 
-    //Gestiona la autenticación de los usuarios en Firebase
+    //autenticación de los usuarios en Firebase
     private val auth = FirebaseAuth.getInstance()
 
-    //Accede a la base de datos Cloud Firestore
+    //accede a la base de datos Cloud Firestore
     private val db = FirebaseFirestore.getInstance()
 
 
@@ -26,14 +26,14 @@ class FirebaseRepository {
     }
 
 
-    //Inicia sesion anónima para permitir guardar datos sin resgistrarse
+    //inicia sesion anónima para permitir guardar datos sin resgistrarse
     fun iniciarSesionAnonima(alCompletar: (Boolean) -> Unit) {
         if (auth.currentUser != null) {
             alCompletar(true)
             return
         }
 
-        //Solicitud a Firebase para iniciar sesión anónima.
+        //solicitud a Firebase para iniciar sesión anónima.
         auth.signInAnonymously()
             .addOnSuccessListener {
                 alCompletar(true)
@@ -43,25 +43,25 @@ class FirebaseRepository {
             }
     }
 
-    //Guarda los datos que se quieren compartir en Firestore.
+    //guarda los datos que se quieren compartir en Firestore
     fun guardarDatos(
         datos: DatosCompartidos,
         codigo: String,
         alCompletar: (Boolean) -> Unit
     ) {
-        //comprueba que se ha podido iniciar la sesion
+        //comprueba que se ha podido iniciar la sesion como anonimo
         iniciarSesionAnonima { autenticado ->
             if (!autenticado) {
                 alCompletar(false)
                 return@iniciarSesionAnonima
             }
 
-            //selecciona la colección donde se almacenan los datos compartidos
+            //selecciona la base de datos donde se almacenan los datos compartidos
             db.collection("datosCompartidos")
                 .document(codigo)
                 .set(datos)
                 .addOnSuccessListener {
-                    alCompletar(true) //los datos se han guardado correctamente
+                    alCompletar(true) //los datos se han guardado bien
                 }
                 .addOnFailureListener {
                     alCompletar(false)//los datos no se han podido guardar
@@ -73,8 +73,9 @@ class FirebaseRepository {
     fun consultarDatos(
         codigo: String,
         alCompletar: (DatosCompartidos?) -> Unit
-    ) {
-        //accede al documento correspondiente de datosCompartidos
+    )
+    {
+        //accede a la base de datos correspondiente de datosCompartidos
         db.collection("datosCompartidos")
             .document(codigo.trim())
             .get()
@@ -98,14 +99,14 @@ class FirebaseRepository {
             }
     }
 
-    // Guarda los datos personales del usuario conectado
+    // guarda los datos personales del usuario conectado
     fun guardarPerfil(
         datos: Map<String, String>,
         alCompletar: (Boolean) -> Unit
     ) {
         val usuario = auth.currentUser
 
-        // El perfil solo se guarda si hay una cuenta registrada
+        // el perfil solo se guarda si hay una cuenta registrada
         if (usuario == null || usuario.isAnonymous) {
             alCompletar(false)
             return
@@ -122,13 +123,13 @@ class FirebaseRepository {
             }
     }
 
-    // Recuperar los datos personales del usuario
+    // recupera los datos personales del usuario
     fun obtenerPerfil(
         alCompletar: (Map<String, String>?) -> Unit
     ) {
         val usuario = auth.currentUser
 
-        // Solo las cuentas registradas pueden recuperar su perfil
+        // solo las cuentas registradas pueden recuperar su perfil con sus datos
         if (usuario == null || usuario.isAnonymous) {
             alCompletar(null)
             return

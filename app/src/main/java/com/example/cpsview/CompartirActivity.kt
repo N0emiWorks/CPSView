@@ -3,28 +3,19 @@ package com.example.cpsview
 // Permite copiar el código generado
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
 
 //color para la ventana emergente
-import android.content.res.ColorStateList
 import android.graphics.Color
 
 import android.content.Intent
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 
-//Crea la ventana emergente
+//crea la ventana emergente
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 
 import com.example.cpsview.databinding.ActivityCompartirBinding
 import java.util.concurrent.TimeUnit
@@ -40,6 +31,11 @@ class CompartirActivity : AppCompatActivity() {
 
         binding = ActivityCompartirBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        //hacemos que ES sea automatico para la ceunta bancaria
+        binding.etCuentaBancaria.setText("ES")
+        binding.etCuentaBancaria.setSelection(2)
+
         configurarTiempoDisponibilidad()
 
         // Recuperar los datos personales guardados en la cuenta
@@ -58,7 +54,7 @@ class CompartirActivity : AppCompatActivity() {
     }
 
 
-    // Carga los datos personales de la cuenta y rellena los campos
+    // carga los datos personales de la cuenta y rellena los campos
     private fun cargarPerfil() {
         repositorio.obtenerPerfil { datos ->
 
@@ -70,13 +66,27 @@ class CompartirActivity : AppCompatActivity() {
                 binding.etDireccionPostal.setText(
                     datos["direccionPostal"] ?: ""
                 )
-                binding.etCuentaBancaria.setText(
-                    datos["cuentaBancaria"] ?: ""
-                )
+                val cuentaGuardada = datos["cuentaBancaria"] ?: ""
+
+                if (cuentaGuardada.isEmpty()) {
+                    binding.etCuentaBancaria.setText("ES")
+                    binding.etCuentaBancaria.setSelection(2)
+                } else {
+                    binding.etCuentaBancaria.setText(cuentaGuardada)
+                    binding.etCuentaBancaria.setSelection(binding.etCuentaBancaria.text.length)
+                }
             }
         }
     }
 
+    //funcion de mensaje pop-up
+    private fun mostrarError(titulo: String, mensaje: String) {
+        AlertDialog.Builder(this)
+            .setTitle(titulo)
+            .setMessage(mensaje)
+            .setPositiveButton("Aceptar", null)
+            .show()
+    }
     private fun configurarTiempoDisponibilidad() {
 
         // Lista de duracion que puede elegir el usuario
@@ -88,7 +98,7 @@ class CompartirActivity : AppCompatActivity() {
             "48 horas"
         )
 
-        // Crea el adaptador que muestra las opciones en el selector
+        // adaptador que muestra las opciones en el selector
         val adaptador = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
@@ -135,16 +145,26 @@ class CompartirActivity : AppCompatActivity() {
             dni,
             direccion,
             cuenta
-        ).any { it.isNotBlank() }
+        ).any { it != "" }
 
         // Si todos los campos están vacíos, muestra un aviso y termina
         if (!hayDatos) {
-            Toast.makeText(
-                this,
-                "Seleccione al menos un dato y rellena su campo",
-                Toast.LENGTH_LONG
-            ).show()
+            mostrarPopup(
+                "Seleccione al menos un dato y rellena su campo"
 
+            )
+
+            return
+        }
+        // comprueba que el DNI tenga un formato válido con el pop-up
+        if (binding.cbDni.isChecked && !validarDni(dni)) {
+            mostrarError("DNI incorrecto", "El DNI debe contener 8 números y una letra válida.")
+            return
+        }
+
+        // comprueba que la cuenta bancaria tenga un IBAN y 22 digitos con el pop-up
+        if (binding.cbCuentaBancaria.isChecked && !validarCuentaBancaria(cuenta)) {
+            mostrarError("Cuenta bancaria incorrecta", "La cuenta debe comenzar por ES y contener 22 dígitos válidos.")
             return
         }
 
@@ -205,195 +225,84 @@ class CompartirActivity : AppCompatActivity() {
             }
         }
     }
+    //VENTANA POP UP MENSAJE DE ERROR
+    private fun mostrarPopup(mensaje: String) {
 
+        val fondo = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = 80f
+        }
 
-    // VENTANA EMERGENTE CUANDO SE COPIA EL CÓDIGO
-    private fun mostrarPopupCodigo(codigo: String) {
-        val azul = Color.rgb(36, 87, 197)
-        val gris = Color.rgb(95, 99, 104)
-        val negro = Color.rgb(32, 33, 36)
-
-        val contenedor = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(20), dp(24), dp(24))
-
-            // Crea un fondo blanco con las esquinas redondeadas.
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = dp(20).toFloat()
+        AlertDialog.Builder(this)
+            .setTitle("CPSView")
+            .setMessage(mensaje)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                dialog.dismiss()
             }
-        }
-
-
-        // Crea la fila superior con el título y la X para cerrar
-        val cabecera = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-
-        // Texto del título de la ventana
-        val titulo = TextView(this).apply {
-            text = "¡Código generado!"
-            textSize = 21f
-            setTextColor(negro)
-            setTypeface(null, Typeface.BOLD)
-        }
-
-        // El título ocupa el espacio disponible
-        cabecera.addView(
-            titulo,
-            LinearLayout.LayoutParams(
-                0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-        )
-
-
-        // Crea la X que permite cerrar el popup
-        val cerrar = TextView(this).apply {
-            text = "×"
-            textSize = 32f
-            setTextColor(gris)
-            gravity = Gravity.CENTER
-            contentDescription = "Cerrar ventana"
-            isClickable = true
-            isFocusable = true
-        }
-
-        // Añade la X a la cabecera
-        cabecera.addView(
-            cerrar,
-            LinearLayout.LayoutParams(dp(40), dp(40))
-        )
-
-        // Añade la cabecera al contenedor principal
-        contenedor.addView(cabecera)
-
-        val descripcion = TextView(this).apply {
-            text = "¡Copia este código y compártelo con la persona que quieras!"
-            textSize = 15f
-            setTextColor(gris)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(12), 0, dp(20))
-        }
-
-        contenedor.addView(descripcion)
-
-
-
-        val textoCodigo = TextView(this).apply {
-            text = codigo
-            textSize = 19f
-            setTextColor(azul)
-            typeface = Typeface.MONOSPACE
-            gravity = Gravity.CENTER
-
-            setPadding(dp(12), dp(18), dp(12), dp(18))
-
-            // Fondo del recuadro del código
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(241, 245, 255))
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), Color.rgb(213, 225, 255))
+            .show()
+            .apply {
+                getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(Color.parseColor("#345B8C"))
             }
+    }
+
+    // VENTANA POP UP DE CODIGO
+    private fun mostrarPopupCodigo(mensaje: String) {
+
+        val fondo = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = 80f
         }
+        AlertDialog.Builder(this)
+            .setTitle("¡Código generado!")
+            .setMessage(mensaje)
+            .setNeutralButton("Copiar código") { _, _ ->
 
-        // Hace que el recuadro ocupe todo el ancho disponible
-        contenedor.addView(
-            textoCodigo,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("Texto", mensaje)
 
+                clipboard.setPrimaryClip(clip)
 
-        // Crea el botón que copia el código
-        val botonCopiar = Button(this).apply {
-            text = "Copiar código"
-            textSize = 16f
-            setTextColor(Color.WHITE)
-
-            backgroundTintList = ColorStateList.valueOf(
-                Color.parseColor("#345B8C")
-            )
-        }
-
-        val dialogo = AlertDialog.Builder(this)
-            .setView(contenedor)
-            .create()
-
-
-        // Al pulsar la X se cierra la ventana emergente
-        cerrar.setOnClickListener {
-            dialogo.dismiss()
-        }
-
-        // Al pulsar el botón copia el código
-        botonCopiar.setOnClickListener {
-
-            // Copia el código en portapapeles
-            val portapapeles = getSystemService(
-                Context.CLIPBOARD_SERVICE
-            ) as ClipboardManager
-
-            // Prepara el código como texto y lo copia
-            portapapeles.setPrimaryClip(
-                ClipData.newPlainText(
-                    "Código temporal CPSView",
-                    codigo
-                )
-            )
-
-            // Informa al usuario de que se ha copiado
-            Toast.makeText(
-                this,
-                "Código copiado",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
-
-        // Añade el botón de copiar debajo del código
-        contenedor.addView(
-            botonCopiar,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(16)
+                Toast.makeText(this, "Texto copiado", Toast.LENGTH_SHORT).show()
             }
-        )
 
-        dialogo.setOnShowListener {
-
-            // Hace transparente el fondo exterior del diálogo
-            dialogo.window?.setBackgroundDrawableResource(
-                android.R.color.transparent
-            )
-
-            // Calcula el ancho para que se adapte a la pantalla
-            val ancho = minOf(
-                resources.displayMetrics.widthPixels - dp(32),
-                dp(360)
-            )
-
-            // Aplica el ancho calculado y ajusta la altura al contenido
-            dialogo.window?.setLayout(
-                ancho,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-        dialogo.show()
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+            .apply {
+                getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#345B8C"))
+                getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#345B8C"))
+            }
     }
 
 
-    // Convierte una medida dp a píxeles según la pantalla del dispositivo
-    private fun dp(valor: Int): Int {
-        return (
-                valor * resources.displayMetrics.density
-                ).toInt()
+    private fun validarDni(dni: String): Boolean {
+        val formato = Regex("^[0-9]{8}[A-Za-z]$")
+        if (!formato.matches(dni)) return false
+
+        val letras = "TRWAGMYFPDXBNJZSQVHLCKE"
+        val numero = dni.substring(0,8).toInt()
+
+        return dni.last().uppercaseChar() == letras[numero % 23]
     }
+
+    private fun validarCuentaBancaria(cuenta: String): Boolean {
+        val iban = cuenta.uppercase()
+
+        if (!Regex("^ES[0-9]{22}$").matches(iban)) return false
+
+        val reorganizado = iban.substring(4) + iban.substring(0, 4)
+
+        //aqui convertimos las letras ES de codigo unicode a valor IBAN
+        val convertido = reorganizado.map {
+            if (it.isLetter()) (it.code - 55).toString() else it.toString()
+        }.joinToString("")
+
+
+        return convertido.toBigInteger().mod(
+            java.math.BigInteger("97")
+        ).toInt() == 1
+    }
+
 }

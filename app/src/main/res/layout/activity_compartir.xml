@@ -5,6 +5,7 @@
     android:background="#FFFFFF"
     android:fillViewport="true">
 
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -63,9 +64,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbNombre"
@@ -89,9 +90,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbTelefono"
@@ -115,9 +116,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbCorreo"
@@ -141,9 +142,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbDni"
@@ -167,9 +168,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbDireccionPostal"
@@ -184,9 +185,9 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu dirección postal"
                     android:inputType="textPostalAddress"
-                    android:singleLine="false"
+                    android:maxLines="3"
                     android:minLines="1"
-                    android:maxLines="3" />
+                    android:singleLine="false" />
 
             </LinearLayout>
 
@@ -195,9 +196,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
+                android:background="#F4F8FC"
                 android:orientation="vertical"
-                android:padding="12dp"
-                android:background="#F4F8FC">
+                android:padding="12dp">
 
                 <CheckBox
                     android:id="@+id/cbCuentaBancaria"
@@ -242,6 +243,7 @@
                 android:textStyle="bold" />
 
         </LinearLayout>
+
 
     </LinearLayout>
 

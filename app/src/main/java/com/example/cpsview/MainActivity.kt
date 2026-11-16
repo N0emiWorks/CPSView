@@ -18,14 +18,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Botón COMPARTIR DATOS
+        // botón COMPARTIR DATOS
         binding.btnCompartir.setOnClickListener {
             startActivity(
                 Intent(this, CompartirActivity::class.java)
             )
         }
 
-        // Botón CONSULTAR DATOS
+        // botón CONSULTAR DATOS
         binding.btnConsultar.setOnClickListener {
             startActivity(
                 Intent(this, ConsultarActivity::class.java)
