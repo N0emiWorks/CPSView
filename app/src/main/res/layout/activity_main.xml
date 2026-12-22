@@ -15,12 +15,13 @@
         android:gravity="center">
 
         <TextView
-            android:layout_width="111dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="CPSV"
             android:textColor="#FFFFFF"
             android:textSize="43sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:singleLine="true" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -28,7 +29,8 @@
             android:text="i"
             android:textSize="42sp"
             android:textStyle="bold"
-            android:textColor="#4EB7F3" />
+            android:textColor="#4EB7F3"
+            android:singleLine="true" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -36,7 +38,8 @@
             android:text="ew"
             android:textSize="42sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF" />
+            android:textColor="#FFFFFF"
+            android:singleLine="true" />
 
     </LinearLayout>
 

@@ -1,23 +1,19 @@
 package com.example.cpsview
 
-// Permite copiar el código generado
 import android.content.ClipData
 import android.content.ClipboardManager
-
-//color para la ventana emergente
 import android.graphics.Color
-
-import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.widget.ArrayAdapter
-import android.widget.Toast
-
-//crea la ventana emergente
+import android.widget.ImageView
+import android.widget.TextView
+import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-
 import com.example.cpsview.databinding.ActivityCompartirBinding
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import java.util.concurrent.TimeUnit
 
 
@@ -118,22 +114,22 @@ class CompartirActivity : AppCompatActivity() {
     // Recoge los datos seleccionados y los guarda en Firebase
     private fun compartirDatos() {
         val nombre = if (binding.cbNombre.isChecked) {
-            binding.etNombre.text.toString().trim()
+            binding.etNombre.text.toString()
         } else ""
         val telefono = if (binding.cbTelefono.isChecked) {
-            binding.etTelefono.text.toString().trim()
+            binding.etTelefono.text.toString()
         } else ""
         val correo = if (binding.cbCorreo.isChecked) {
-            binding.etCorreo.text.toString().trim()
+            binding.etCorreo.text.toString()
         } else ""
         val dni = if (binding.cbDni.isChecked) {
-            binding.etDni.text.toString().trim()
+            binding.etDni.text.toString()
         } else ""
         val direccion = if (binding.cbDireccionPostal.isChecked) {
-            binding.etDireccionPostal.text.toString().trim()
+            binding.etDireccionPostal.text.toString()
         } else ""
         val cuenta = if (binding.cbCuentaBancaria.isChecked) {
-            binding.etCuentaBancaria.text.toString().trim()
+            binding.etCuentaBancaria.text.toString()
         } else ""
 
 
@@ -164,7 +160,7 @@ class CompartirActivity : AppCompatActivity() {
 
         // comprueba que la cuenta bancaria tenga un IBAN y 22 digitos con el pop-up
         if (binding.cbCuentaBancaria.isChecked && !validarCuentaBancaria(cuenta)) {
-            mostrarError("Cuenta bancaria incorrecta", "La cuenta debe comenzar por ES y contener 22 dígitos válidos.")
+            mostrarError("Cuenta bancaria incorrecta", "La cuenta debe contener 22 dígitos válidos.")
             return
         }
 
@@ -211,16 +207,15 @@ class CompartirActivity : AppCompatActivity() {
                 binding.btnGenerarCodigo.isEnabled = true
 
                 if (correcto) {
-
                     // Si Firebase confirma el guardado muestra el código
                     mostrarPopupCodigo(codigo)
 
                 } else {
-                    Toast.makeText(
-                        this,
-                        "No se han podido guardar los datos",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    mostrarError(
+                        "Error al guardar",
+                        "No se han podido guardar los datos"
+
+                    )
                 }
             }
         }
@@ -249,13 +244,35 @@ class CompartirActivity : AppCompatActivity() {
     // VENTANA POP UP DE CODIGO
     private fun mostrarPopupCodigo(mensaje: String) {
 
-        val fondo = GradientDrawable().apply {
-            setColor(Color.WHITE)
-            cornerRadius = 80f
-        }
+        // diseño de la ventana popup_codigo.xml
+        val vista = layoutInflater.inflate(R.layout.popup_codigo, null)
+
+        // elementos del popup_codigo.xml
+        val tvCodigo = vista.findViewById<TextView>(R.id.tvCodigo)
+        val ivCodigoQR = vista.findViewById<ImageView>(R.id.ivCodigoQR)
+
+        // muestra el código
+        tvCodigo.text = mensaje
+
+        ///////////// GENERA CÓDIGO QR
+        val barcodeEncoder = BarcodeEncoder()
+
+        val bitmap = barcodeEncoder.encodeBitmap(
+            mensaje,
+            BarcodeFormat.QR_CODE,
+            400,
+            400
+        )
+
+
+        // muestra la imagen QR
+        ivCodigoQR.setImageBitmap(bitmap)
+
+        /////////////////// ventana normal
+
+        // creamos la ventana emergente normal
         AlertDialog.Builder(this)
-            .setTitle("¡Código generado!")
-            .setMessage(mensaje)
+            .setView(vista)
             .setNeutralButton("Copiar código") { _, _ ->
 
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
@@ -263,15 +280,15 @@ class CompartirActivity : AppCompatActivity() {
 
                 clipboard.setPrimaryClip(clip)
 
-                Toast.makeText(this, "Texto copiado", Toast.LENGTH_SHORT).show()
+                mostrarPopup( "Texto copiado")
             }
-
             .setNegativeButton("Cancelar") { dialog, _ ->
                 dialog.dismiss()
             }
             .show()
             .apply {
                 getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#345B8C"))
+
                 getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#345B8C"))
             }
     }
@@ -279,7 +296,8 @@ class CompartirActivity : AppCompatActivity() {
 
     private fun validarDni(dni: String): Boolean {
         val formato = Regex("^[0-9]{8}[A-Za-z]$")
-        if (!formato.matches(dni)) return false
+        if (!formato.matches(dni))
+            return false
 
         val letras = "TRWAGMYFPDXBNJZSQVHLCKE"
         val numero = dni.substring(0,8).toInt()
@@ -290,13 +308,15 @@ class CompartirActivity : AppCompatActivity() {
     private fun validarCuentaBancaria(cuenta: String): Boolean {
         val iban = cuenta.uppercase()
 
-        if (!Regex("^ES[0-9]{22}$").matches(iban)) return false
+        if (!Regex("^ES[0-9]{22}$").matches(iban))
+            return false
 
         val reorganizado = iban.substring(4) + iban.substring(0, 4)
 
         //aqui convertimos las letras ES de codigo unicode a valor IBAN
         val convertido = reorganizado.map {
-            if (it.isLetter()) (it.code - 55).toString() else it.toString()
+            if (it.isLetter()) (it.code - 55).toString()
+            else it.toString()
         }.joinToString("")
 
 

@@ -37,7 +37,9 @@ android {
 }
 
 dependencies {
-
+    implementation("io.scanbot:scanbot-barcode-scanner-sdk:7.1.0")
+    implementation("io.scanbot:rtu-ui-v2-barcode:7.1.0")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.firebase:firebase-auth")
     implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
     implementation("com.google.firebase:firebase-firestore")

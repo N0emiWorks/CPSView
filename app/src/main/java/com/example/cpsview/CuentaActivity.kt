@@ -119,10 +119,6 @@ class CuentaActivity : AppCompatActivity() {
     }
 
 
-
-
-
-
     //función para que cuando el usuario escriba su cuenta bancaria aparezca automáticamente ES
     private fun configurarCuentaBancaria() {
 

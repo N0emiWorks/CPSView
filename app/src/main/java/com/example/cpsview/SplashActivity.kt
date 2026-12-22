@@ -1,4 +1,3 @@
-
 package com.example.cpsview
 
 import android.content.Intent

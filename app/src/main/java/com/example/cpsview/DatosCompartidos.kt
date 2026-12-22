@@ -9,5 +9,9 @@ data class DatosCompartidos(
     val dni: String = "",
     val direccionPostal: String = "",
     val cuentaBancaria: String = "",
-    val fechaCaducidad: Date = Date()
+    val fechaCaducidad: Date = Date(),
+
+    //revocación
+    val creadorUid: String = "",
+    val revocado: Boolean = false
 )

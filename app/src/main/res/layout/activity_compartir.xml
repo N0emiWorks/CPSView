@@ -81,7 +81,8 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu nombre"
                     android:inputType="textPersonName"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColorHint="#474646" />
 
             </LinearLayout>
 
@@ -107,7 +108,8 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu teléfono"
                     android:inputType="phone"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColorHint="#474646" />
 
             </LinearLayout>
 
@@ -133,7 +135,8 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu correo"
                     android:inputType="textEmailAddress"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColorHint="#474646" />
 
             </LinearLayout>
 
@@ -159,7 +162,8 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu DNI"
                     android:inputType="textCapCharacters"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColorHint="#474646" />
 
             </LinearLayout>
 
@@ -187,7 +191,8 @@
                     android:inputType="textPostalAddress"
                     android:maxLines="3"
                     android:minLines="1"
-                    android:singleLine="false" />
+                    android:singleLine="false"
+                    android:textColorHint="#474646" />
 
             </LinearLayout>
 
@@ -213,7 +218,8 @@
                     android:layout_height="wrap_content"
                     android:hint="Introduce tu cuenta bancaria"
                     android:inputType="textCapCharacters"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColor="#474646" />
 
             </LinearLayout>
 
@@ -231,6 +237,7 @@
                 android:id="@+id/spTiempo"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
+                android:textColorHint="#474646"
                 android:layout_marginBottom="20dp" />
 
             <Button

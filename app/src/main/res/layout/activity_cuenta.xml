@@ -50,6 +50,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Correo electrónico"
+                android:textColorHint="#474646"
                 android:inputType="textEmailAddress"
                 android:singleLine="true" />
 
@@ -60,6 +61,7 @@
                 android:layout_marginBottom="12dp"
                 android:hint="Contraseña (mínimo 6 caracteres)"
                 android:inputType="textPassword"
+                android:textColorHint="#474646"
                 android:singleLine="true" />
 
             <Button
@@ -94,6 +96,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Nombre completo"
+                android:textColorHint="#474646"
                 android:inputType="textPersonName"
                 android:singleLine="true" />
 
@@ -102,6 +105,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Teléfono"
+                android:textColorHint="#474646"
                 android:inputType="phone"
                 android:singleLine="true" />
 
@@ -110,6 +114,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Correo de contacto"
+                android:textColorHint="#474646"
                 android:inputType="textEmailAddress"
                 android:singleLine="true" />
 
@@ -118,6 +123,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="DNI"
+                android:textColorHint="#474646"
                 android:inputType="textCapCharacters"
                 android:singleLine="true" />
 
@@ -126,6 +132,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Dirección postal"
+                android:textColorHint="#474646"
                 android:inputType="textPostalAddress" />
 
             <EditText
@@ -133,6 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Cuenta bancaria"
+                android:textColorHint="#474646"
                 android:inputType="textCapCharacters"
                 android:singleLine="true" />
 
