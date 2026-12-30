@@ -238,7 +238,7 @@ class FirebaseRepository {
         codigo: String,
         alCompletar: (Boolean) -> Unit
     ){
-        //recoge el ud del documento
+        //recoge el id del documento
         val idDocumento = obtenerIdDocumento(codigo)
 
         //Elimina completamente el archivo de la base de datos una vez se pulse la revocación
