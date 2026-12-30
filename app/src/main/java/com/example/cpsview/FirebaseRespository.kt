@@ -234,6 +234,25 @@ class FirebaseRepository {
             }
     }
 
+    fun revocacionEnvio(
+        codigo: String,
+        alCompletar: (Boolean) -> Unit
+    ){
+        //recoge el ud del documento
+        val idDocumento = obtenerIdDocumento(codigo)
+
+        //Elimina completamente el archivo de la base de datos una vez se pulse la revocación
+        db.collection("datosCompartidos")
+            .document(idDocumento)
+            .delete()
+            .addOnSuccessListener {
+                alCompletar(true)
+            }
+            .addOnFailureListener {
+                alCompletar(false)
+            }
+
+    }
     // guarda los datos personales del usuario conectado
     fun guardarPerfil(
         datos: Map<String, String>,
